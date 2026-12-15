@@ -1,20 +1,73 @@
-# Vori
+# VORI — 보이는 리포트
 
-> **합리성 판정 자기관리 앱** — 지출 + 맥락 + 사유를 받아 합리성 시그널(🟢/⚪/🔴) + 스탯 가감을 반환. 졸업작품.
+> 쓴 돈의 **이유**를 묻고 하루 소비를 규칙으로 판정하는 가계부에, 아낀 만큼 자라는 펫을 붙인 웹앱이다.
+> 동양미래대학교 컴퓨터소프트웨어공학과 2026 졸업작품(4인 팀).
 
-## 스택
+> [!NOTE]
+> 이 저장소는 팀 저장소 [jonghdch/VORI](https://github.com/jonghdch/VORI)를 팀원 황채린이 포트폴리오용으로 옮겨 온 사본이다. 커밋 기록은 팀 저장소에서 그대로 가져왔고(이 README 를 고친 커밋만 더 있다), 이슈·PR 토론과 리뷰는 팀 저장소에 있다. 아래 PR 번호는 모두 팀 저장소 기준이다.
+
+| 가계부와 지출 신호등 | 예산을 넘긴 그룹에 이유 묻기 | 사유 인정 뒤 최종 판정 | 펫과 마이룸 |
+|:---:|:---:|:---:|:---:|
+| <img src="docs/portfolio/wallet.jpg" width="190" alt="가계부 달력과 지출 신호"> | <img src="docs/portfolio/judgment-question.jpg" width="190" alt="펫이 지출 이유를 묻고 사유 칩을 보여 주는 화면"> | <img src="docs/portfolio/judgment-final.jpg" width="190" alt="사유가 인정돼 적정으로 바뀐 최종 판정과 보상"> | <img src="docs/portfolio/myroom.jpg" width="190" alt="펫이 있는 마이룸과 테마 세트 보너스"> |
+
+## 어떤 앱인가
+
+- **가계부와 지출 신호등** — 지출을 직접 입력하거나 영수증 사진으로 기록하면, 같은 스탯 그룹(식비·쇼핑뷰티·문화여가·생활고정비)의 평소 금액과 비교해(EMA·z-score) 초록·노랑·빨강 신호를 붙인다.
+- **하루 판정** — 저녁 8시부터 다음 날 새벽 2시까지 「판정하기」가 열린다. 스탯별 예산 봉투(그날 쓸 수 있는 돈)의 85% 이하는 여유, 100% 이하는 적정, 넘으면 초과로 1차 판정한다.
+- **이유 묻기** — 예산을 넘긴 그룹은 펫이 단정하지 않는 말투로 이유를 묻는다. 사유 칩을 고르거나 글로 답하면(글은 AI가 사유를 분류) 최종 판정에 반영된다.
+- **보상과 성장** — 판정 보상(스탯·코인)은 다음 날 새벽 2시 정산 때 한 번에 준다. 펫은 레벨이 오르며 진화하고 다 자라면 배웅한다. 알 뽑기, 마이룸 가구와 테마 세트 보너스, 칭호·도감이 있다.
+- **가입 없이 체험하기** — 예시 기록이 들어 있는 임시 계정으로 바로 써 볼 수 있다(경진대회 게스트용).
+
+판정 계산은 전부 규칙으로 한다. AI(Google Gemini)는 이유를 묻는 문장, 사유 분류, 영수증 인식, 펫 대화 같은 곳에만 쓰고, AI 가 안 될 때도 지출 저장과 답변 저장은 끊기지 않게 대체 경로를 두었다.
+
+## 시스템 구성
+
+<img src="docs/portfolio/architecture.png" width="680" alt="시스템 구성도: React 웹 클라이언트가 REST API와 세션 쿠키로 Spring Boot 백엔드를 부르고, 백엔드가 MySQL 8과 Google Gemini API를 쓴다">
+
+운영 때는 nginx 가 HTTPS 와 프론트 정적 파일을 맡고, 백엔드와 MySQL 은 Docker 컨테이너로 돌렸다. 시간에 맞춰 도는 일은 Spring 스케줄러(Asia/Seoul)로 처리한다 — 20시 판정 열림 알림, 새벽 2시 판정 마감·보상 정산, 0시 10분 전날 일일 리포트, 매월 마지막 날 12시 월간 리포트, 새벽 4시 유예 기간이 지난 탈퇴 계정 삭제.
+
+## 기술 스택
 
 | 영역 | 기술 |
-|------|------|
-| 백엔드 | Java 17 + Spring Boot 3.x |
-| 프론트엔드 | React.js (JavaScript) + HTML5 + CSS3 |
-| 프론트 런타임 | Node.js 22 LTS (npm 10) — `frontend/.nvmrc` 가 기준, CI 도 같은 파일을 읽는다 |
-| DBMS | MySQL + MySQL Workbench |
-| AI | Google Gemini API (REST/JSON) |
-| IDE | IntelliJ IDEA · VS Code |
-| 형상 관리 | GitHub |
+|---|---|
+| 백엔드 | Java 17, Spring Boot 3.5 (Web·Data JPA·Security·Validation), Flyway |
+| DB | MySQL 8 |
+| 프론트엔드 | React 19 (Create React App), React Router 7, Node.js 22 |
+| AI | Google Gemini API (문장 생성·임베딩) |
+| 운영·도구 | Docker Compose, nginx, GitHub Actions(CI·배포), IntelliJ IDEA·VS Code |
 
-## 구조
+## 팀과 역할
+
+| 이름 | 역할 (최종보고서 「팀 구성 및 역할」) |
+|---|---|
+| 정다은 (팀장) · [jonghdch](https://github.com/jonghdch) | 백엔드 총괄, 시스템 아키텍처·DB 설계 |
+| 황채린 · [hchrina](https://github.com/hchrina) | PM(일정·요구사항·발표 준비, 팀장과 분담), 백엔드 — 지출 기록·이상 지출 판정, Gemini 연동(사유 질문·분류·영수증 인식), 펫·보상·체험하기 API, 프론트엔드 일부 |
+| 신동엽 · [sdy3393](https://github.com/sdy3393) | 백엔드·프론트엔드 — 4대 스탯 기반 동물 진화·외형 변화 게임 로직, 업적·칭호 보상과 상점 버프 설계 |
+| 김가은 · [ggani0](https://github.com/ggani0) | 프론트엔드·UI/UX — React 반응형 웹 UI 설계, 마이룸·키우기·상점 화면 |
+
+## 내가 맡은 부분 (황채린)
+
+팀 저장소에 머지된 PR 68개를 올렸다(2026년 5월~11월). 그중 주요한 것:
+
+| 분야 | 한 일 | PR |
+|---|---|---|
+| 지출 신호등 | 지출 등록 API·EMA 통계·Gemini 연동 첫 구현, 신호등 임계값·사유 인정 보상·z-score 범위 바로잡기 | [#3](https://github.com/jonghdch/VORI/pull/3) [#17](https://github.com/jonghdch/VORI/pull/17) |
+| 하루 판정 | 하루 소비 판정 첫 버전과 지출 수정, 사유 칩으로 답하기(AI 가 막혀도 답변은 저장), 오늘의 질문·판정 결과 화면 | [#33](https://github.com/jonghdch/VORI/pull/33) [#100](https://github.com/jonghdch/VORI/pull/100) [#118](https://github.com/jonghdch/VORI/pull/118) |
+| 영수증 인식 | 영수증 OCR, 업로드 전에 사진을 긴 변 2048px 로 축소, 카드 승인 문자·결제 완료·이체 완료 캡처도 인식 | [#14](https://github.com/jonghdch/VORI/pull/14) [#26](https://github.com/jonghdch/VORI/pull/26) [#73](https://github.com/jonghdch/VORI/pull/73) |
+| 카테고리 자동 분류 | 자주 나오는 상호·낱말은 규칙으로, 내가 전에 고른 카테고리는 다시 쓰고, 이름만으로 애매하면 칩으로 묻기 | [#96](https://github.com/jonghdch/VORI/pull/96) [#97](https://github.com/jonghdch/VORI/pull/97) [#98](https://github.com/jonghdch/VORI/pull/98) |
+| AI 장애 대응 | 과부하·한도 초과 때 대체 모델로, 한도 소진 안내, AI 대기열이 꽉 차도 지출 저장은 성공, Gemini 가 안 될 때 분류·영수증 보완 | [#60](https://github.com/jonghdch/VORI/pull/60) [#102](https://github.com/jonghdch/VORI/pull/102) [#124](https://github.com/jonghdch/VORI/pull/124) [#139](https://github.com/jonghdch/VORI/pull/139) |
+| 펫·게임 백엔드 | 펫·알 뽑기·일일 리포트, 절약 목표·마이룸 가구, 월 예산·칭호, 테마 세트 보너스 | [#11](https://github.com/jonghdch/VORI/pull/11) [#12](https://github.com/jonghdch/VORI/pull/12) [#14](https://github.com/jonghdch/VORI/pull/14) [#16](https://github.com/jonghdch/VORI/pull/16) |
+| 서버 안정성 | 동시에 10명이 로그인하면 서버가 30초 멈추던 DB 연결 교착 해결 | [#135](https://github.com/jonghdch/VORI/pull/135) |
+| 체험하기 | 「가입 없이 체험하기」 — 경진대회 게스트용 임시 계정 | [#136](https://github.com/jonghdch/VORI/pull/136) |
+| 프론트엔드 | 첫 프론트 테스트와 CI 실행, 펫 그림 29장 13.4MB → 0.47MB, 휴대폰에서 잘리던 홈 펫 카드 | [#130](https://github.com/jonghdch/VORI/pull/130) [#134](https://github.com/jonghdch/VORI/pull/134) [#133](https://github.com/jonghdch/VORI/pull/133) |
+| 배포·운영 준비 | 배포 전 정리(관리자 기본 비밀번호 제거 등), EC2 + Nginx 배포 점검표, 월말에 깨지던 하루 판정 테스트를 고쳐 CI·배포 복구 | [#121](https://github.com/jonghdch/VORI/pull/121) [#132](https://github.com/jonghdch/VORI/pull/132) [#148](https://github.com/jonghdch/VORI/pull/148) |
+| PM·문서 | 시연 스크립트, 최종발표 대본·예상 질문, 문서를 실제 규칙·일정에 맞추기 | [#126](https://github.com/jonghdch/VORI/pull/126) [#138](https://github.com/jonghdch/VORI/pull/138) [#125](https://github.com/jonghdch/VORI/pull/125) |
+
+---
+
+아래는 팀이 개발할 때 쓰던 설명이다.
+
+## 저장소 구조
 
 ```
 vori/
@@ -35,7 +88,7 @@ cd backend && ./gradlew bootRun   # port 8080
 
 > **`.env` 로딩**: `.env`(DB 비밀번호·Gemini 키)는 **repo 루트**에 있다. `bootRun` 은 작업 디렉터리를 repo 루트로 고정해 두었으므로(`build.gradle`) `backend/` 에서 `./gradlew bootRun` 해도 `.env` 를 읽는다. IDE 에서 `BackendApplication` 을 직접 실행할 때는 **Working directory 를 repo 루트로** 잡아야 한다 — 아니면 `.env` 를 못 읽어 DB·AI 연결이 깨진다(로그인 실패 포함).
 >
-> **Windows 로그인 안 될 때**: DB URL 은 `127.0.0.1` 로 고정돼 있다(Windows 는 `localhost` 를 IPv6 `::1` 로 먼저 해석해 MySQL 연결이 실패할 수 있음). 그래도 안 되면 `.env` 를 **CRLF→LF** 로 저장하고, 본인 MySQL `root` 비밀번호를 `.env` 의 `DB_PASSWORD` 에 명시. 프론트는 `localhost:3000` / `127.0.0.1:3000` 둘 다 허용된다. 시드 관리자 계정은 `admin@vori.com` / `.env` 의 `ADMIN_PASSWORD`(로컬 예시 `1234`).
+> **Windows 로그인 안 될 때**: DB URL 은 `127.0.0.1` 로 고정돼 있다(Windows 는 `localhost` 를 IPv6 `::1` 로 먼저 해석해 MySQL 연결이 실패할 수 있음). 그래도 안 되면 `.env` 를 **CRLF→LF** 로 저장하고, 본인 MySQL `root` 비밀번호를 `.env` 의 `DB_PASSWORD` 에 명시. 프론트는 `localhost:3000` / `127.0.0.1:3000` 둘 다 허용된다. 시드 관리자 계정은 `seeder/AdminSeeder.java` 가 만들고, 비밀번호는 `.env` 의 `ADMIN_PASSWORD` 다.
 
 ### 프론트엔드 (React.js)
 이미 만들어져 있다(Create React App). 생성 명령은 필요 없다:
@@ -80,11 +133,11 @@ repo 를 클론한 새 PC(팀원·다른 OS)에서 돌릴 때. **"환경 준비"
 ### 백엔드가 자동으로 하는 것 (위 준비가 끝났으면)
 - MySQL 커넥션 풀 생성·연결
 - Flyway 마이그레이션 자동 실행 → 테이블 생성/검증
-- 시드 자동 생성 — 관리자 계정 `admin@vori.com`. 비밀번호는 `.env` 의 `ADMIN_PASSWORD`, 값이 없으면 관리자를 만들지 않는다(이미 있는 관리자는 그대로)
+- 시드 자동 생성 — 관리자 계정(`seeder/AdminSeeder.java`). 비밀번호는 `.env` 의 `ADMIN_PASSWORD`, 값이 없으면 관리자를 만들지 않는다(이미 있는 관리자는 그대로)
 
-### 배포 (운영)
+### 배포 (졸업작품 기간)
 
-`https://vori.worldpick.co.kr` 에 도커로 배포돼 있다(서버 `zzemsoft`, `/data/home2/vori.worldpick.co.kr`). 기존 공용 nginx 컨테이너가 프론트 정적 빌드(`frontend/build`)를 서빙하고 `/api/` 를 `vori-backend`(Spring Boot, prod 프로필) → `vori-mysql`(MySQL 8.4)로 넘긴다. 일상 배포는 main 머지 → CI 통과 → GitHub Actions(`.github/workflows/deploy.yml`)가 서버 `deploy.sh` 를 자동 실행(git pull → 바뀐 쪽만 빌드·재기동). 손으로는 `ssh zzemsoft 'cd /data/home2/vori.worldpick.co.kr && runuser -u vori -- ./deploy.sh'`(vori 로 실행, root 금지). 구성·절차·롤백·시연 설정은 [`docs/deploy-checklist.md`](docs/deploy-checklist.md), 서버 설정 파일 사본은 [`deploy/`](deploy/README.md). 운영 `ADMIN_PASSWORD` 는 길고 다른 값으로.
+졸업작품 기간에는 팀 서버에 Docker 로 배포해 운영했다. nginx 가 프론트 정적 빌드(`frontend/build`)를 서빙하고 `/api/` 를 백엔드(Spring Boot, prod 프로필) → MySQL 8.4 로 넘긴다. 배포는 main 머지 → CI 통과 → GitHub Actions(`.github/workflows/deploy.yml`)가 서버의 `deploy.sh` 를 실행(git pull → 바뀐 쪽만 빌드·재기동)하는 방식이었다. 구성·절차·롤백은 [`docs/deploy-checklist.md`](docs/deploy-checklist.md), 서버 설정 파일 사본은 [`deploy/`](deploy/README.md). 이 사본 저장소에서는 GitHub Actions 를 꺼 두었다.
 
 > Windows 에서 로그인 안 될 때 트러블슈팅은 위 [백엔드 셋업](#백엔드-spring-boot) 주의 박스 참조.
 
@@ -100,7 +153,7 @@ cp .env.example .env   # repo 루트에서
 |----|------|------|
 | `DB_USERNAME` | ✅ | MySQL 계정 (기본 `root`) |
 | `DB_PASSWORD` | ✅ | MySQL 비밀번호 (Windows root 는 보통 비번 있음 → 반드시 명시. 없으면 빈 값) |
-| `ADMIN_PASSWORD` | — | 관리자(`admin@vori.com`) 첫 생성 비밀번호. 비우면 관리자를 만들지 않는다. 로컬 예시 `1234`, 운영은 길고 다른 값 |
+| `ADMIN_PASSWORD` | — | 관리자 계정 첫 생성 비밀번호. 비우면 관리자를 만들지 않는다. 로컬 예시 `1234`, 운영은 길고 다른 값 |
 | `GEMINI_API_KEY` | ✅ | Gemini 키 — https://aistudio.google.com/app/apikey |
 | `GEMINI_MODEL` | — | 질문·코멘트·사유 분류·영수증 모델 (기본 `gemini-3.6-flash`) |
 | `GEMINI_FALLBACK_MODELS` | — | 주 모델이 과부하(5xx)·한도 초과(429)·은퇴(404)일 때 차례로 쓸 모델, 쉼표 구분 (기본 `gemini-3.5-flash`, 비우면 대체 없음) |
@@ -304,6 +357,7 @@ navigate("/login");
 | [`docs/architecture.md`](docs/architecture.md) | 시스템 경계·외부 의존·통신 규약·큰 그림 데이터 흐름 |
 | [`docs/backend-flow.md`](docs/backend-flow.md) | 요청·응답 흐름·레이어 책임·신규 기능 추가 체크리스트 |
 | [`docs/domain.md`](docs/domain.md) | 비즈 룰·계산식·상태머신·용어집 (Service 짤 때 SSOT) |
+| [`docs/judgment-flow.md`](docs/judgment-flow.md) | 하루 판정 흐름 — 판정하기·1차 판정·사유 답변·최종 판정·새벽 정산 |
 | [`docs/db-spec.md`](docs/db-spec.md) | 테이블 18종 명세 + 변경 이력 |
 | [`docs/signup-flow.md`](docs/signup-flow.md) | 회원가입 중 소비 프로필 5단계 수집·온보딩 연결 설계 |
 | [`docs/tutorial-flow.md`](docs/tutorial-flow.md) | 신규 사용자 온보딩·인앱 튜토리얼 사용자 흐름 설계 |
